@@ -13,8 +13,8 @@ xcodegen generate --spec "$capture/project.yml" --project "$capture"
 python3 .github/settings-v2-validation/prepare-mock.py
 xcrun simctl list runtimes -j > "$RUNNER_TEMP/settings-v2-runtimes.json"
 runtime=$(python3 scripts/ci/apple_runtime.py "$RUNNER_TEMP/settings-v2-runtimes.json" --platform iOS --version 26.5)
-export SIM_REUSE=0 SIM_BOOT_TIMEOUT=480
-sim=$(scripts/app/sim-boot.sh --profile stock --runtime "$runtime" --device-type 'iPhone 17 Pro' "Persona Settings v2 replay $GITHUB_RUN_ID")
+export SIM_REUSE=0
+sim=$(scripts/app/sim-boot.sh --profile stock --runtime "$runtime" --device-type 'iPhone 17 Pro' "Persona Settings v2 replay $GITHUB_RUN_ID" 2> >(tee "$evidence/boot.log" >&2))
 mock_pid=
 cleanup() {
   if [ -n "$mock_pid" ]; then
