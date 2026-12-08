@@ -3,6 +3,9 @@ run-name: Replay Settings iPhone screenshots (${{ inputs.edition }})
 on:
   workflow_dispatch:
     inputs:
+      product_run:
+        type: string
+        default: "48168087579"
       edition:
         type: choice
         default: before
@@ -29,7 +32,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           repository: sunqidong6/persona
-          run-id: 48168087579
+          run-id: ${{ inputs.product_run }}
           name: settings-v2-${{ inputs.edition }}-products-48168087579
           path: ${{ runner.temp }}/settings-v2-products
       - name: Select Xcode 26.6

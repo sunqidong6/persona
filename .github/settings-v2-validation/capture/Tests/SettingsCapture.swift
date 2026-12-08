@@ -58,10 +58,18 @@ final class SettingsCapture: XCTestCase {
             let expected = after ? [
                 "models": "model-effective-overview", "appearance": "settings-color", "agents": "settings-agent-claude",
             ][page] : "settings-v2-category-list-\(page)"
-            let destination = app.descendants(matching: .any).matching(identifier: try XCTUnwrap(expected)).firstMatch
-            guard destination.waitForExistence(timeout: 20) else {
+            let identifiers = after && page == "models"
+                ? ["model-effective-overview", "model-config-advanced"]
+                : [try XCTUnwrap(expected)]
+            let destination = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier IN %@", identifiers)).firstMatch
+            guard destination.waitForExistence(timeout: 25) else {
                 XCTFail("Tapping \(page) did not open its expected destination")
                 throw CaptureProblem.screen(page)
+            }
+            if after && page == "models" {
+                XCTAssertTrue(app.navigationBars["Models"].exists)
+                XCTAssertFalse(app.descendants(matching: .any)["settings-v2-category-list-models"].exists)
             }
             try await screenshot(page, in: app, hub: hub, theme: theme)
             let back = app.navigationBars.buttons["BackButton"].firstMatch
@@ -73,6 +81,23 @@ final class SettingsCapture: XCTestCase {
             guard home.waitForExistence(timeout: 15) else {
                 XCTFail("Back from \(page) did not return to Settings v2")
                 throw CaptureProblem.settings
+            }
+        }
+
+        if after {
+            let card = app.descendants(matching: .any)["settings-v2-quota"].firstMatch
+            for _ in 0..<5 {
+                if card.isHittable { break }
+                home.swipeDown()
+            }
+            guard card.isHittable else {
+                XCTFail("Quota summary was not reachable from Settings")
+                throw CaptureProblem.row("quota")
+            }
+            card.tap()
+            guard app.navigationBars["Quota"].waitForExistence(timeout: 15) else {
+                XCTFail("The quota summary did not open its detail page")
+                throw CaptureProblem.screen("quota")
             }
         }
     }
