@@ -33,7 +33,7 @@ jobs:
           github-token: ${{ github.token }}
           repository: sunqidong6/persona
           run-id: ${{ inputs.product_run }}
-          name: settings-v2-${{ inputs.edition }}-products-48168087579
+          name: settings-v2-${{ inputs.edition }}-products-${{ inputs.product_run }}
           path: ${{ runner.temp }}/settings-v2-products
       - name: Select Xcode 26.6
         run: |
