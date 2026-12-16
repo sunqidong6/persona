@@ -3499,6 +3499,7 @@ func (c *Component) WatchScheduledRun(run ScheduleRun, t Task, m assistantwire.D
 			c.logWatchSettlement(run, t.StateRunKey, watchSettlement{exitReason: "turn_ended", promptStatus: promptStatusNotRead})
 		}
 		if baseCtx.Err() != nil {
+			cancelVerify()
 			c.EndRound(m.ID, run.SessionID, t.ID, run)
 			return // leave a durable watch for the next manager
 		}
@@ -3513,6 +3514,7 @@ func (c *Component) WatchScheduledRun(run ScheduleRun, t Task, m assistantwire.D
 		if run.Phase != "" && (settlement.exitReason != "" && settlement.exitReason != "turn_ended" ||
 			!verifiedQuiet && (!hasSession || !c.runSucceeded(ctx, run, failedSession, t.StateRunKey))) {
 			unconfirmed()
+			cancelVerify()
 			return
 		}
 		c.UpdateRun(run, RunOK, "")
@@ -3539,6 +3541,7 @@ func (c *Component) WatchScheduledRun(run ScheduleRun, t Task, m assistantwire.D
 		}
 		finishWatch()
 		c.EndRound(m.ID, run.SessionID, t.ID, run)
+		cancelVerify()
 		return
 	}
 	// Its turn failed: end the live round before any retry delay, so a later turn is not taken for this round.
